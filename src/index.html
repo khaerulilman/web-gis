@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leaflet Map dengan Polygon & Sidebar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"
+    />
+  </head>
+  <body class="bg-gradient-to-br from-blue-500 to-purple-600 min-h-screen">
+    Navigation
+    <!-- <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center">
+            <span class="text-white text-xl font-bold">🗺️ PolygonMap</span>
+          </div>
+
+          <div class="flex items-center space-x-4" id="auth-section">
+            <!-- Guest buttons -->
+            <div id="guest-buttons" class="flex items-center space-x-4">
+              <!-- Login Button -->
+              <div class="relative">
+                <button
+                  id="login-btn"
+                  class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition-all"
+                >
+                  Login
+                </button>
+                <!-- Login Dropdown -->
+                <div
+                  id="login-dropdown"
+                  class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl hidden"
+                  style="z-index: 9999"
+                >
+                  <div class="bg-blue-600 text-white p-4 rounded-t-lg">
+                    <h3 class="text-lg font-semibold">Login</h3>
+                  </div>
+                  <form id="login-form" class="p-6">
+                    <div class="space-y-4">
+                      <div>
+                        <label
+                          class="block text-sm font-medium text-gray-700 mb-1"
+                          >Email</label
+                        >
+                        <input
+                          type="email"
+                          id="login-email"
+                          required
+                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                          placeholder="your@email.com"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          class="block text-sm font-medium text-gray-700 mb-1"
+                          >Password</label
+                        >
+                        <input
+                          type="password"
+                          id="login-password"
+                          required
+                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                          placeholder="••••••••"
+                        />
+                      </div>
+                    </div>
+                    <div class="mt-6 flex justify-between items-center">
+                      <button
+                        type="button"
+                        id="cancel-login"
+                        class="px-4 py-2 text-gray-500 hover:text-gray-700"
+                      >
+                        Batal
+                      </button>
+                      <button
+                        type="submit"
+                        class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
+                      >
+                        Login
+                      </button>
+                    </div>
+                    <div
+                      id="login-error"
+                      class="mt-4 text-red-500 text-sm hidden"
+                    ></div>
+                    <div id="login-loading" class="mt-4 text-center hidden">
+                      <div
+                        class="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"
+                      ></div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Register Button -->
+              <div class="relative">
+                <button
+                  id="register-btn"
+                  class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all"
+                >
+                  Register
+                </button>
+                <!-- Register Dropdown -->
+                <div
+                  id="register-dropdown"
+                  class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl hidden"
+                  style="z-index: 9999"
+                >
+                  <div class="bg-blue-600 text-white p-4 rounded-t-lg">
+                    <h3 class="text-lg font-semibold">Register</h3>
+                  </div>
+                  <form id="register-form" class="p-6">
+                    <div class="space-y-4">
+                      <div>
+                        <label
+                          class="block text-sm font-medium text-gray-700 mb-1"
+                          >Nama Lengkap</label
+                        >
+                        <input
+                          type="text"
+                          id="register-name"
+                          required
+                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                          placeholder="Nama lengkap Anda"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          class="block text-sm font-medium text-gray-700 mb-1"
+                          >Email</label
+                        >
+                        <input
+                          type="email"
+                          id="register-email"
+                          required
+                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                          placeholder="your@email.com"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          class="block text-sm font-medium text-gray-700 mb-1"
+                          >Password</label
+                        >
+                        <input
+                          type="password"
+                          id="register-password"
+                          required
+                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                          placeholder="••••••••"
+                        />
+                      </div>
+                    </div>
+                    <div class="mt-6 flex justify-between items-center">
+                      <button
+                        type="button"
+                        id="cancel-register"
+                        class="px-4 py-2 text-gray-500 hover:text-gray-700"
+                      >
+                        Batal
+                      </button>
+                      <button
+                        type="submit"
+                        class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
+                      >
+                        Register
+                      </button>
+                    </div>
+                    <div
+                      id="register-error"
+                      class="mt-4 text-red-500 text-sm hidden"
+                    ></div>
+                    <div
+                      id="register-success"
+                      class="mt-4 text-green-500 text-sm hidden"
+                    ></div>
+                    <div id="register-loading" class="mt-4 text-center hidden">
+                      <div
+                        class="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"
+                      ></div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- User menu -->
+            <div id="user-menu" class="flex items-center space-x-4 hidden">
+              <span id="user-name" class="text-white text-sm"></span>
+              <button
+                id="logout-btn"
+                class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-all"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav> -->
+
+    <!-- Header -->
+    <header
+      class="text-center text-white py-5 bg-white/10 backdrop-blur-md mb-5"
+    >
+      <h1 class="text-4xl md:text-5xl font-bold mb-2">
+        🗺️ Interactive Polygon Map
+      </h1>
+      <p class="text-lg opacity-90">
+        Klik polygon untuk melihat informasi detail di sidebar
+      </p>
+    </header>
+
+    <!-- Main Container -->
+    <div class="flex gap-0 px-0 h-screen" style="height: calc(100vh - 200px)">
+      <!-- Left Sidebar -->
+      <div id="sidebar-left" class="flex-shrink-0 z-10">
+        <!-- Sidebar content will be inserted here by JavaScript -->
+      </div>
+
+      <!-- Map Container -->
+      <div class="flex-1 relative mx-5">
+        <div
+          id="map"
+          class="h-full w-full rounded-2xl shadow-2xl overflow-hidden"
+        ></div>
+      </div>
+
+      <!-- Right Sidebar -->
+      <div
+        class="w-80 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl overflow-y-auto flex-shrink-0 mr-5"
+      >
+        <div class="bg-blue-600 text-white p-5 rounded-t-2xl text-center">
+          <h3 class="text-xl font-semibold mb-1">📊 Informasi Polygon</h3>
+          <p class="text-sm opacity-90">Detail area terpilih</p>
+        </div>
+
+        <div class="p-5">
+          <div id="polygon-info">
+            <div class="text-center text-gray-600 py-10">
+              <span class="text-5xl block mb-5">🎯</span>
+              <h4 class="text-xl font-semibold mb-3">Pilih Polygon</h4>
+              <p class="text-sm leading-relaxed">
+                Klik pada polygon di peta untuk melihat informasi detail wilayah
+                tersebut.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+    <script>
+      class AuthManager {
+        constructor() {
+          this.baseURL = "http://localhost:3000/v1";
+          this.token = null;
+          this.user = null;
+          this.init();
+        }
+
+        init() {
+          this.bindEvents();
+        }
+
+        bindEvents() {
+          const loginBtn = document.getElementById("login-btn");
+          const loginDropdown = document.getElementById("login-dropdown");
+          const cancelLogin = document.getElementById("cancel-login");
+          const loginForm = document.getElementById("login-form");
+
+          loginBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            this.toggleDropdown(loginDropdown);
+            this.hideDropdown(document.getElementById("register-dropdown"));
+          });
+
+          cancelLogin.addEventListener("click", () => {
+            this.hideDropdown(loginDropdown);
+          });
+
+          loginForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            this.handleLogin();
+          });
+
+          const registerBtn = document.getElementById("register-btn");
+          const registerDropdown = document.getElementById("register-dropdown");
+          const cancelRegister = document.getElementById("cancel-register");
+          const registerForm = document.getElementById("register-form");
+
+          registerBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            this.toggleDropdown(registerDropdown);
+            this.hideDropdown(loginDropdown);
+          });
+
+          cancelRegister.addEventListener("click", () => {
+            this.hideDropdown(registerDropdown);
+          });
+
+          registerForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            this.handleRegister();
+          });
+
+          const logoutBtn = document.getElementById("logout-btn");
+          logoutBtn.addEventListener("click", () => {
+            this.handleLogout();
+          });
+
+          document.addEventListener("click", (e) => {
+            if (!e.target.closest(".relative")) {
+              this.hideDropdown(loginDropdown);
+              this.hideDropdown(registerDropdown);
+            }
+          });
+        }
+
+        toggleDropdown(dropdown) {
+          dropdown.classList.toggle("hidden");
+        }
+
+        hideDropdown(dropdown) {
+          dropdown.classList.add("hidden");
+        }
+
+        async handleLogin() {
+          const email = document.getElementById("login-email").value;
+          const password = document.getElementById("login-password").value;
+          const errorDiv = document.getElementById("login-error");
+          const loadingDiv = document.getElementById("login-loading");
+
+          this.hideError(errorDiv);
+          this.showLoading(loadingDiv);
+
+          try {
+            const response = await fetch(`${this.baseURL}/login`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email, password }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+              this.token = data.token || data.accessToken || data.access_token;
+              this.user = {
+                email,
+                name: data.name || data.nama_lengkap || email.split("@")[0],
+              };
+
+              this.updateUI();
+              this.hideDropdown(document.getElementById("login-dropdown"));
+              this.clearForm("login-form");
+            } else {
+              this.showError(
+                errorDiv,
+                data.message || "Login gagal. Periksa email dan password Anda."
+              );
+            }
+          } catch (error) {
+            this.showError(
+              errorDiv,
+              "Terjadi kesalahan. Pastikan server berjalan."
+            );
+          } finally {
+            this.hideLoading(loadingDiv);
+          }
+        }
+
+        async handleRegister() {
+          const name = document.getElementById("register-name").value;
+          const email = document.getElementById("register-email").value;
+          const password = document.getElementById("register-password").value;
+          const errorDiv = document.getElementById("register-error");
+          const successDiv = document.getElementById("register-success");
+          const loadingDiv = document.getElementById("register-loading");
+
+          this.hideError(errorDiv);
+          this.hideSuccess(successDiv);
+          this.showLoading(loadingDiv);
+
+          try {
+            const response = await fetch(`${this.baseURL}/users`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ nama_lengkap: name, email, password }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+              this.showSuccess(
+                successDiv,
+                "Registrasi berhasil! Silakan login."
+              );
+              this.clearForm("register-form");
+              setTimeout(() => {
+                this.hideDropdown(document.getElementById("register-dropdown"));
+                this.toggleDropdown(document.getElementById("login-dropdown"));
+              }, 2000);
+            } else {
+              this.showError(
+                errorDiv,
+                data.message ||
+                  "Registrasi gagal. Email mungkin sudah terdaftar."
+              );
+            }
+          } catch (error) {
+            this.showError(
+              errorDiv,
+              "Terjadi kesalahan. Pastikan server berjalan."
+            );
+          } finally {
+            this.hideLoading(loadingDiv);
+          }
+        }
+
+        handleLogout() {
+          this.token = null;
+          this.user = null;
+          this.updateUI();
+        }
+
+        updateUI() {
+          const guestButtons = document.getElementById("guest-buttons");
+          const userMenu = document.getElementById("user-menu");
+          const userName = document.getElementById("user-name");
+
+          if (this.token && this.user) {
+            guestButtons.classList.add("hidden");
+            userMenu.classList.remove("hidden");
+            userName.textContent = `Hi, ${this.user.name}! 👋`;
+          } else {
+            guestButtons.classList.remove("hidden");
+            userMenu.classList.add("hidden");
+          }
+        }
+
+        clearForm(formId) {
+          document.getElementById(formId).reset();
+        }
+
+        showError(element, message) {
+          element.textContent = message;
+          element.classList.remove("hidden");
+        }
+
+        hideError(element) {
+          element.classList.add("hidden");
+        }
+
+        showSuccess(element, message) {
+          element.textContent = message;
+          element.classList.remove("hidden");
+        }
+
+        hideSuccess(element) {
+          element.classList.add("hidden");
+        }
+
+        showLoading(element) {
+          element.classList.remove("hidden");
+        }
+
+        hideLoading(element) {
+          element.classList.add("hidden");
+        }
+
+        getAuthToken() {
+          return this.token;
+        }
+
+        isAuthenticated() {
+          return !!this.token;
+        }
+      }
+
+      const authManager = new AuthManager();
+      window.authManager = authManager;
+    </script>
+
+    <script src="dist/bundle.js"></script>
+  </body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leaflet Map dengan Polygon & Sidebar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"
+    />
+
+    <style></style>
+  </head>
+  <body>
+    <div>
+      <div>Navbar</div>
+    </div>
+    <div class="header">
+      <h1>🗺️ Interactive Polygon Map</h1>
+      <p>Klik polygon untuk melihat informasi detail di sidebar</p>
+    </div>
+
+    <div class="main-container">
+      <div class="map-container">
+        <div class="controls">
+          <button class="btn" onclick="toggleSatellite()">🛰️ Satelit</button>
+          <button class="btn secondary" onclick="loadAllPolygons()">
+            🔄 Reload
+          </button>
+          <button class="btn success" onclick="clearPolygons()">
+            🗑️ Hapus
+          </button>
+        </div>
+        <div id="map"></div>
+      </div>
+
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <h3>📊 Informasi Polygon</h3>
+          <p>Detail area terpilih</p>
+        </div>
+        <div class="sidebar-content">
+          <div id="polygon-info">
+            <div class="no-selection">
+              <span class="icon">🎯</span>
+              <h4>Pilih Polygon</h4>
+              <p>
+                Klik pada polygon di peta untuk melihat informasi detail wilayah
+                tersebut.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+    <script>
+      // Inisialisasi peta dengan center di area polygon utama
+      const map = L.map("map").setView([-6.894, 107.804], 13);
+
+      // Layer peta
+      const streetLayer = L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+          attribution: "© OpenStreetMap contributors",
+        }
+      );
+
+      const satelliteLayer = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        {
+          attribution:
+            "© Esri, DigitalGlobe, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, and the GIS User Community",
+        }
+      );
+
+      // Default ke satelit
+      satelliteLayer.addTo(map);
+
+      let currentLayer = "satellite";
+
+      // Array untuk menyimpan polygon
+      let polygons = [];
+      let selectedPolygon = null;
+
+      // Data polygon yang langsung ditampilkan dengan informasi lengkap
+      const polygonData = [
+        {
+          name: "Wilayah Utama Bandung BARAT",
+          coordinates: [
+            [-6.89265246074075, 107.8041928750715],
+            [-6.892793324798115, 107.8073800947975],
+            [-6.896417756259439, 107.8041463525556],
+            [-6.896600966877863, 107.8104547848113],
+            [-6.892639633672056, 107.8044254973155],
+          ],
+          color: "blue",
+          fillColor: "blue",
+          layer: 1, // Layer 1 akan di bawah layer 2
+          luas: "12.5 km²",
+          penduduk: "45,230",
+          kepadatan: "3,618 jiwa/km²",
+          kecamatan: "Cidadap",
+          kelurahan: "Hegarmanah",
+          kodePos: "40141",
+          deskripsi:
+            "Wilayah residensial dengan kepadatan sedang, banyak perumahan elit dan fasilitas pendidikan.",
+          fasilitas: ["Universitas", "Rumah Sakit", "Mall", "Taman"],
+          koordinatPusat: "107.8073, -6.8945",
+        },
+        {
+          name: "Wilayah Utama Bandung",
+          coordinates: [
+            [-6.89265246074075, 107.8041928750715],
+            [-6.892793324798115, 107.8043500947975],
+            [-6.896417756259439, 107.8041463525556],
+            [-6.896600966877863, 107.8104547848113],
+            [-6.892639633672056, 107.8044254973155],
+          ],
+          color: "#e74c3c",
+          fillColor: "#e74c3c",
+          layer: 2, // Layer 2 akan di atas layer 1
+          luas: "12.5 km²",
+          penduduk: "45,230",
+          kepadatan: "3,618 jiwa/km²",
+          kecamatan: "Cidadap",
+          kelurahan: "Hegarmanah",
+          kodePos: "40141",
+          deskripsi:
+            "Wilayah residensial dengan kepadatan sedang, banyak perumahan elit dan fasilitas pendidikan.",
+          fasilitas: ["Universitas", "Rumah Sakit", "Mall", "Taman"],
+          koordinatPusat: "107.8073, -6.8945",
+        },
+      ];
+
+      let currentPolygonIndex = 0;
+
+      // Fungsi untuk toggle satelit/street view
+      function toggleSatellite() {
+        if (currentLayer === "satellite") {
+          map.removeLayer(satelliteLayer);
+          streetLayer.addTo(map);
+          currentLayer = "street";
+          document.querySelector(
+            'button[onclick="toggleSatellite()"]'
+          ).innerHTML = "🗺️ Peta";
+          document
+            .querySelector('button[onclick="toggleSatellite()"]')
+            .classList.remove("active");
+        } else {
+          map.removeLayer(streetLayer);
+          satelliteLayer.addTo(map);
+          currentLayer = "satellite";
+          document.querySelector(
+            'button[onclick="toggleSatellite()"]'
+          ).innerHTML = "🛰️ Satelit";
+          document
+            .querySelector('button[onclick="toggleSatellite()"]')
+            .classList.add("active");
+        }
+      }
+
+      // Fungsi untuk menampilkan info polygon di sidebar
+      function showPolygonDetails(polygonData) {
+        const infoDiv = document.getElementById("polygon-info");
+
+        infoDiv.innerHTML = `
+                <div class="info-card">
+                    <h4>📍 ${polygonData.name}</h4>
+                    
+                    <div class="info-row">
+                        <span class="info-label">🏛️ Kecamatan:</span>
+                        <span class="info-value">${polygonData.kecamatan}</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">🏘️ Kelurahan:</span>
+                        <span class="info-value">${polygonData.kelurahan}</span>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">📮 Kode Pos:</span>
+                        <span class="info-value">${polygonData.kodePos}</span>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-value">📏 ${
+                              polygonData.luas
+                            }</span>
+                            <span class="stat-label">Luas Wilayah</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value">👥 ${
+                              polygonData.penduduk
+                            }</span>
+                            <span class="stat-label">Penduduk</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value">🏘️ ${
+                              polygonData.kepadatan
+                            }</span>
+                            <span class="stat-label">Kepadatan</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value">🎯 ${
+                              polygonData.koordinatPusat
+                            }</span>
+                            <span class="stat-label">Pusat</span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="info-label">📝 Deskripsi:</span>
+                    </div>
+                    <p style="margin-top: 10px; line-height: 1.5; opacity: 0.9;">${
+                      polygonData.deskripsi
+                    }</p>
+                    
+                    <div class="info-row" style="margin-top: 15px;">
+                        <span class="info-label">🏢 Fasilitas Utama:</span>
+                    </div>
+                    <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 5px;">
+                        ${polygonData.fasilitas
+                          .map(
+                            (f) =>
+                              `<span style="background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 15px; font-size: 0.9rem;">${f}</span>`
+                          )
+                          .join("")}
+                    </div>
+                    
+                    <div class="coordinates-list">
+                        <h5>📐 Koordinat Polygon (${
+                          polygonData.coordinates.length
+                        } titik):</h5>
+                        ${polygonData.coordinates
+                          .map(
+                            (coord, index) =>
+                              `<div class="coordinate-item">${
+                                index + 1
+                              }. ${coord[0].toFixed(6)}, ${coord[1].toFixed(
+                                6
+                              )}</div>`
+                          )
+                          .join("")}
+                    </div>
+                </div>
+            `;
+      }
+
+      // Fungsi untuk memuat semua polygon secara otomatis
+      function loadAllPolygons() {
+        clearPolygons();
+
+        // Urutkan berdasarkan layer (1 dulu, baru 2)
+        const sortedPolygons = [...polygonData].sort(
+          (a, b) => a.layer - b.layer
+        );
+
+        sortedPolygons.forEach((data, index) => {
+          setTimeout(() => {
+            const polygon = L.polygon(data.coordinates, {
+              color: data.color,
+              fillColor: data.fillColor,
+              fillOpacity: 0.4,
+              weight: 3,
+            }).addTo(map);
+
+            // Event listener untuk click - tampilkan di sidebar
+            polygon.on("click", function (e) {
+              // Reset style polygon sebelumnya
+              if (selectedPolygon) {
+                selectedPolygon.setStyle({
+                  weight: 3,
+                  fillOpacity: 0.4,
+                });
+              }
+
+              // Highlight polygon yang dipilih
+              this.setStyle({
+                weight: 5,
+                fillOpacity: 0.7,
+              });
+
+              selectedPolygon = this;
+
+              // Tampilkan info di sidebar
+              showPolygonDetails(data);
+
+              // Zoom ke polygon
+              map.fitBounds(this.getBounds(), { padding: [20, 20] });
+            });
+
+            // Event listener untuk mouseover
+            polygon.on("mouseover", function (e) {
+              if (this !== selectedPolygon) {
+                this.setStyle({
+                  weight: 4,
+                  fillOpacity: 0.6,
+                });
+              }
+            });
+
+            // Event listener untuk mouseout
+            polygon.on("mouseout", function (e) {
+              if (this !== selectedPolygon) {
+                this.setStyle({
+                  weight: 3,
+                  fillOpacity: 0.4,
+                });
+              }
+            });
+
+            polygons.push({
+              polygon: polygon,
+              data: data,
+            });
+
+            currentPolygonIndex++;
+          }, index * 300);
+        });
+
+        // Setelah semua polygon dimuat, fit bounds untuk menampilkan semua
+        setTimeout(() => {
+          const group = new L.featureGroup(
+            polygons.map((item) => item.polygon)
+          );
+          map.fitBounds(group.getBounds(), { padding: [50, 50] });
+        }, sortedPolygons.length * 300 + 500);
+      }
+
+      // Fungsi untuk menghapus semua polygon
+      function clearPolygons() {
+        polygons.forEach((item) => {
+          map.removeLayer(item.polygon);
+        });
+        polygons = [];
+        selectedPolygon = null;
+        currentPolygonIndex = 0;
+
+        // Reset sidebar
+        document.getElementById("polygon-info").innerHTML = `
+                <div class="no-selection">
+                    <span class="icon">🎯</span>
+                    <h4>Pilih Polygon</h4>
+                    <p>Klik pada polygon di peta untuk melihat informasi detail wilayah tersebut.</p>
+                </div>
+            `;
+
+        // Reset view ke area polygon utama
+        map.setView([-6.894, 107.804], 13);
+      }
+
+      // Tambahkan marker sebagai referensi
+      const centerMarker = L.marker([-6.894, 107.804]).addTo(map).bindPopup(`
+                <div style="text-align: center; padding: 5px;">
+                    <h4 style="margin: 0; color: #2c3e50;">📍 Pusat Area</h4>
+                    <p style="margin: 5px 0;">Bandung, Jawa Barat</p>
+                    <small>Lat: -6.894, Lng: 107.804</small>
+                </div>
+            `);
+
+      // Auto-load semua polygon saat halaman dimuat
+      setTimeout(() => {
+        loadAllPolygons();
+        // Set button satelit aktif
+        document
+          .querySelector('button[onclick="toggleSatellite()"]')
+          .classList.add("active");
+      }, 1000);
+
+      // Event listener untuk click pada peta kosong
+      map.on("click", function (e) {
+        // Jika click di area kosong, reset selection
+        if (e.originalEvent.target.classList.contains("leaflet-container")) {
+          if (selectedPolygon) {
+            selectedPolygon.setStyle({
+              weight: 3,
+              fillOpacity: 0.4,
+            });
+            selectedPolygon = null;
+
+            document.getElementById("polygon-info").innerHTML = `
+                        <div class="no-selection">
+                            <span class="icon">🎯</span>
+                            <h4>Pilih Polygon</h4>
+                            <p>Klik pada polygon di peta untuk melihat informasi detail wilayah tersebut.</p>
+                        </div>
+                    `;
+          }
+        }
+      });
+
+      console.log("🗺️ Peta Leaflet dengan sidebar berhasil dimuat!");
+      console.log("🛰️ Mode satelit aktif secara default");
+      console.log("📊 Klik polygon untuk melihat detail di sidebar");
+    </script>
+  </body>
+</html>
